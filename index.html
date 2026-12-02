@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Credit | Վերլուծական համակարգ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#F4FBF7;color:#18352B}
+aside{width:250px;position:fixed;top:0;bottom:0;background:white;padding:22px;border-right:1px solid #DCE8E1;overflow:auto}
+aside h2{color:#15805D}
+nav button{display:block;width:100%;text-align:left;background:white;color:#18352B;margin:6px 0}
+nav button:hover{background:#D0FEEC}
+main{margin-left:250px;padding:30px}
+.card{background:white;border:1px solid #DCE8E1;border-radius:16px;padding:22px;margin-bottom:18px}
+.hero{background:#D0FEEC;padding:25px;border-radius:16px;margin-bottom:20px}
+button{background:#15805D;color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;margin:4px;font-size:14px}
+button:hover{opacity:.85}
+input,select,textarea{padding:10px;border:1px solid #DCE8E1;border-radius:7px;background:white;max-width:100%;font:inherit}
+table{width:100%;border-collapse:collapse;margin:15px 0}
+th,td{padding:10px;border:1px solid #DCE8E1;text-align:left}
+th{background:#D0FEEC}
+td input{width:100%}
+.scroll{overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.metric{background:white;padding:20px;border-radius:12px;border:1px solid #DCE8E1}
+.metric strong{display:block;font-size:30px;color:#15805D;margin-top:10px}
+.bar{height:15px;background:#DCE8E1;border-radius:10px;overflow:hidden}
+.fill{height:100%;background:#15805D}
+small{color:#64748B}
+@media(max-width:750px){aside{position:relative;width:100%}main{margin:0;padding:15px}}
+</style>
+</head>
+<body>
+<aside>
+<h2>Global Credit</h2>
+<small>Նորարարական ծառայությունների գնահատում</small>
+<nav id="nav"></nav>
+</aside>
+<main id="app"></main>
+<script>
+const $=id=>document.getElementById(id);
+const titles=[
+'Գլխավոր էջ','Մորֆոլոգիական գեներատոր',
+'Առաջին ձագար','Երկրորդ ձագար',
+'ՃՈՃԱՆԱԿ գնահատում','PESTLE վերլուծություն',
+'Ռազմավարություններ','Ամփոփ արդյունքներ'
+];
+const names=['Թիրախային լսարան','Ծառայության տեսակ','Մատակարարման ձևաչափ'];
+const matrix=[
+['Երիտասարդներ և ուսանողներ','Ֆերմերներ','ՓՄՁ','Երիտասարդ ընտանիքներ'],
+['Սպառողական վարկ','Կանաչ վարկ','Լիզինգ','Վերանորոգման վարկ'],
+['Բջջային հավելված','Առցանց հարթակ','Գրասենյակ','Գործընկեր կետեր']
+];
+const questions=[
+'Ունե՞ս պատկերացում ծառայության պահանջարկի մասին։',
+'Ինչո՞վ է գաղափարը տարբերվում մյուսներից։',
+'Գաղափարն ուղղվա՞ծ է կոնկրետ կարիքի բավարարմանը։',
+'Ովքե՞ր են հաճախորդները։',
+'Ի՞նչ առավելություն ես առաջարկում հաճախորդներին։',
+'Ինչքա՞ն են պատրաստ վճարել հաճախորդները։',
+'Ովքե՞ր են մրցակիցները։',
+'Ի՞նչն է գաղափարի մեջ ամենալավը։',
+'Որո՞նք են գաղափարի թույլ կողմերը։',
+'Ի՞նչ մարտահրավերներ կան։',
+'Կարո՞ղ ես ընդլայնել գործունեությունը։',
+'Արդյո՞ք դա այն է, ինչ ուզում ես անել։'
+];
+const factors=[
+'Կառավարության ֆինանսական քաղաքականություն',
+'Տարածաշրջանային քաղաքական կայունություն',
+'Գնաճ և վարկային տոկոսադրույքներ',
+'ՀՀ դրամի փոխարժեքի տատանումներ',
+'Բնակչության եկամուտների մակարդակ',
+'Ֆինանսական գրագիտություն և հեռավար ծառայություններ',
+'FinTech-ի զարգացում',
+'Կիբերանվտանգության մարտահրավերներ',
+'Վարկային օրենսդրության փոփոխություններ',
+'Անձնական տվյալների պաշտպանություն',
+'Կանաչ ֆինանսավորման քաղաքականություն',
+'Կլիմայական և էկոլոգիական ռիսկեր'
+];
+const test=[
+['Անսպասելի փոփոխություններն ու անակնկալները',['Բարդացնում են իրավիճակը','Ստիպում են նոր լուծումներ փնտրել','Խախտում են իմ պլանները'],[5,10,0]],
+['Նոր բան ձեռնարկելուց առաջ գնահատում եմ ռիսկերը',['Միշտ','Երբեմն','Երբեք'],[10,5,0]],
+['Երբ հարցնում են նպատակներիս մասին',['Հստակ գիտեմ 5 տարվա նպատակներս','Չեմ պատկերացնում','Գիտեմ մոտակա 6 ամսվա նպատակները'],[10,0,5]],
+['Երբ ինձ գաղտնիք են վստահում',['Կիսվում եմ ընկերներիս հետ','Փորձում եմ գաղտնապահ լինել','Պահպանում եմ գաղտնիքը'],[0,5,10]],
+['Հանուն նպատակի ռիսկի դիմելը',['Ինձ համար է','Պետք է հաշվարկված լինի','Կբերի խնդիրների'],[5,10,0]],
+['Միաժամանակ տարբեր առաջադրանքների կատարումը',['Երբեմն','Միշտ','Ամեն ինչ անում եմ ինքս'],[5,10,0]],
+['Երբ աշխատանքը կրկնվում է',['Կատարում եմ','Ձանձրալի է','Գործը պետք է արվի'],[5,0,10]],
+['Նոր իրավիճակներին',['Հեշտությամբ եմ հարմարվում','Ժամանակ է պետք','Չեմ հարմարվում'],[10,5,0]],
+['Վերլուծում եմ հնարավոր խնդիրները',['Դժվար է կանխատեսել','Միշտ','Ավելորդ ծախս է'],[0,10,5]],
+['Ռազմավարական պլանավորումը',['Սկզբում պետք չէ','Անհրաժեշտ է','Ժամանակի կորուստ է'],[5,10,0]],
+['Երբ հաջողության եմ հասնում',['Կիսվում եմ մտերիմների հետ','Կիսվում եմ բոլորի հետ','Չեմ բարձրաձայնում'],[5,10,0]],
+['Եթե ինչ-որ բան չստացվի՝ կթողնեմ գործը',['Երբեմն','Միշտ','Երբեք'],[5,0,10]],
+['Իմ առաջադրանքները',['Կատարում եմ պատահական','Երբ ժամանակ ունեմ','Ըստ առաջնահերթության'],[0,5,10]],
+['Իմ բիզնես գաղափարը',['Սարեր է շուռ տալու','Արդյունավետ է գործելու','Կտարածվի տեղական շուկայում'],[5,10,5]],
+['Առաջադրանք կատարելիս նախընտրում եմ',['Հետևել հրահանգներին','Առաջարկել նոր մոտեցումներ','Ստանալ ուղղություն'],[5,10,5]],
+['Երբ հայտնվում է մրցակից',['Ուսումնասիրում եմ նրան','Ուշադրություն չեմ դարձնում','Կիսում եմ շուկան'],[10,0,5]],
+['Պատկերացնում եմ բիզնեսիս ապագան',['5-10 տարի հետո','1 տարի հետո','Մեկ շաբաթ հետո'],[10,5,0]],
+['Գործ ձեռնարկելիս',['Օգտվում եմ աջակցությունից','Չեմ խնդրում օգնություն','Օգտվում եմ առաջարկված օգնությունից'],[10,0,5]],
+['Խոչընդոտների հանդիպելիս',['Շարունակում եմ','Հապաղում եմ','Թողնում եմ գործը'],[10,5,0]],
+['Աշխատանքը կատարում եմ ժամանակին',['Երբեմն','Միշտ','Երբեք'],[5,10,0]],
+['Բիզնեսում բոլոր գործերը կարևոր են',['Համաձայն եմ','Համաձայն չեմ','Մասամբ համաձայն եմ'],[10,0,5]],
+['Դժվարություններն ինձ համար',['Անցանկալի խոչընդոտներ են','Մարտահրավերներ են','Փորձառություն են ավելացնում'],[0,10,5]],
+['Բիզնես պլան մշակելիս հաշվի եմ առնում',['Շահույթը','Վիճակագրությունն ու հաճախորդների կարծիքը','Շրջապատի կարծիքը'],[5,10,5]],
+['Շաբաթական հանձնարարականները լավ եմ կատարում',['Երբեք','Երբեմն','Միշտ'],[0,5,10]],
+['Նոր միջավայրում',['Դժվար եմ հարմարվում','Ժամանակ է պետք','Արագ ծանոթանում եմ'],[0,5,10]],
+['Երբ առաջադրանքի արդյունքը բավարար չէ',['Ինքս եմ անում','Կրկին բացատրում եմ','Հանձնարարում եմ ուրիշներին'],[0,10,5]],
+['Ծրագրերը բաժանում եմ փոքր մասերի',['Երբեք','Երբեմն','Միշտ'],[0,5,10]],
+['Հաջողված բիզնեսի գրավականն է',['Խոշոր ներդրումը','Թիմի անձնվեր աշխատանքը','Քիչ մրցակիցները'],[5,10,0]]
+];
+let s={},page=0;
+function save(){try{localStorage.setItem('gcData',JSON.stringify(s))}catch(e){}}
+function reset(example){
+s={params:names.map((n,i)=>({name:example?n:'',values:example?[...matrix[i]]:['','','','']})),
+ideas:[],selected:[],answers:{},debate:{},test:Array(28).fill(-1),
+factors:factors.map(n=>({name:example?n:'',a:example?3:'',scores:Array(18).fill('')})),
+strategy:{},demo:false,final:''};
+if(example){
+generate(false);
+s.selected=[0,20,33,42,63];
+s.selected.forEach((id,i)=>{
+s.answers[id]=Array(12).fill('Այո');
+if(i===1||i===2)s.answers[id].fill('Ոչ',0,8);
+s.debate[id]={plus:i===0?9:3,minus:i===0?1:5,notes:''};
+});
+s.test=[1,0,0,2,1,1,2,0,1,0,0,0,2,1,1,0,0,0,0,1,2,2,0,2,2,1,2,1];
+s.final=s.ideas[0];
+randomScores(false);
+}
+save();go(0);
+}
+function esc(x){return String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function go(n){page=n;render()}
+function generate(show=true){
+let rows=s.params.map(p=>p.values.map(v=>v.trim()).filter(Boolean));
+if(rows.some(r=>!r.length)){if(show)alert('Լրացրեք բոլոր պարամետրերը');return}
+let result=[[]];
+rows.forEach(r=>{result=result.flatMap(a=>r.map(v=>[...a,v]))});
+s.ideas=result.map(r=>r.length===3?r[1]+' — '+r[0]+' — '+r[2]:r.join(' — '));
+s.selected=[];s.answers={};s.debate={};s.final='';
+save();if(show)render();
+}
+function suggest(){
+s.params=names.map((n,i)=>({name:n,values:[...matrix[i]]}));save();render()
+}
+function toggle(i,v){
+if(v&&!s.selected.includes(i))s.selected.push(i);
+if(!v)s.selected=s.selected.filter(x=>x!==i);
+save()
+}
+function accepted(){
+return s.selected.filter(i=>{
+let a=s.answers[i]||[];
+return a.length===12&&a.every(Boolean)&&a.filter(v=>v!=='Այո').length<=6
+})
+}
+function passed(){
+return accepted().filter(i=>s.debate[i]&&Number(s.debate[i].plus)>Number(s.debate[i].minus))
+}
+function answer(i,j,v){
+s.answers[i]??=Array(12).fill('');
+s.answers[i][j]=v;save()
+}
+function allYes(i){
+(i===-1?s.selected:[i]).forEach(id=>s.answers[id]=Array(12).fill('Այո'));
+save();render()
+}
+function debate(i,k,v){
+s.debate[i]??={plus:0,minus:0,notes:''};
+s.debate[i][k]=v;save()
+}
+function score(){
+return s.test.reduce((a,v,i)=>a+(v<0?0:test[i][2][v]),0)
+}
+function randomScores(show=true){
+s.factors.forEach(f=>{
+f.a=1+Math.floor(Math.random()*5);
+f.scores=Array.from({length:18},()=>1+Math.floor(Math.random()*5))
+});
+s.demo=true;save();if(show)render()
+}
+function results(){
+let total=s.factors.reduce((a,f)=>a+Number(f.a||0),0);
+return s.factors.map((f,i)=>{
+let valid=f.scores.every(v=>v!==''&&Number(v)>=1&&Number(v)<=5);
+let x=valid?f.scores.reduce((a,v)=>a+Number(v),0)/18:0;
+return {i,name:f.name,x,k:total?Number(f.a)*x/total:0}
+}).filter(f=>f.name).sort((a,b)=>b.k-a.k)
+}
+function metric(n,v){return `<div class="metric">${n}<strong>${v}</strong></div>`}
+function render(){
+let h=`<div class="hero"><h1>${titles[page]}</h1><small>Նորարարական ֆինանսական ծառայությունների ավտոմատացված համակարգ</small></div>`;
+if(page===0){
+h+=`<div class="card"><h2>Ընտրեք աշխատանքային ռեժիմը</h2>
+<button onclick="reset(true)">Օրինակային տվյալներով</button>
+<button onclick="reset(false)">Սկսել զրոյից</button>
+<p>Գեներացրեք, գնահատեք և ընտրեք նոր ծառայություններ։</p>
+<button onclick="go(1)">Սկսել վերլուծությունը →</button></div>
+<div class="grid">${metric('Գաղափարներ',s.ideas.length)}${metric('Առաջին ձագար',accepted().length)}${metric('Երկրորդ ձագար',passed().length)}${metric('ՃՈՃԱՆԱԿ',score()+'/280')}</div>`;
+}
+if(page===1){
+h+=`<div class="card"><button onclick="suggest()">Առաջարկել տարբերակներ</button>
+<button onclick="s.params.push({name:'',values:['']});save();render()">Ավելացնել պարամետր</button>
+<div class="grid">`;
+s.params.forEach((p,i)=>{
+h+=`<div class="card"><input placeholder="Պարամետրի անուն" value="${esc(p.name)}" oninput="s.params[${i}].name=this.value;save()">`;
+p.values.forEach((v,j)=>{
+h+=`<p><input placeholder="Բաղադրիչ" value="${esc(v)}" oninput="s.params[${i}].values[${j}]=this.value;save()"></p>`
+});
+h+=`<button onclick="s.params[${i}].values.push('');save();render()">+ Բաղադրիչ</button>
+<button onclick="s.params.splice(${i},1);save();render()">Հեռացնել</button></div>`
+});
+h+=`</div><button onclick="generate()">Գեներացնել գաղափարները</button></div>
+<div class="card"><h2>Գաղափարներ՝ ${s.ideas.length}</h2>
+<button onclick="s.selected=s.ideas.map((_,i)=>i);save();render()">Ընտրել բոլորը</button>
+<button onclick="s.selected=[];save();render()">Մաքրել ընտրությունը</button>
+<table><tr><th>Ընտրել</th><th>№</th><th>Գաղափար</th></tr>`;
+s.ideas.forEach((v,i)=>h+=`<tr><td><input type="checkbox" ${s.selected.includes(i)?'checked':''} onchange="toggle(${i},this.checked)"></td><td>${i+1}</td><td>${esc(v)}</td></tr>`);
+h+=`</table><button onclick="go(2)">Հաջորդ փուլ →</button></div>`
+}
+if(page===2){
+h+=`<button onclick="allYes(-1)">Բոլոր գաղափարներին՝ Այո</button>
+<button onclick="s.answers={};save();render()">Մաքրել պատասխանները</button>`;
+s.selected.forEach(i=>{
+h+=`<div class="card"><h3>${esc(s.ideas[i])}</h3><button onclick="allYes(${i})">Բոլոր հարցերին՝ Այո</button>`;
+questions.forEach((q,j)=>{
+h+=`<p>${j+1}. ${q}</p><select onchange="answer(${i},${j},this.value)"><option value="">Ընտրել</option>`;
+['Այո','Ոչ','Անորոշ'].forEach(v=>h+=`<option ${s.answers[i]?.[j]===v?'selected':''}>${v}</option>`);
+h+='</select>'
+});
+h+='</div>'
+});
+h+=`<div class="card"><button onclick="render()">Հաշվարկել</button><h3>Անցել է՝ ${accepted().length}</h3><button onclick="go(3)">Հաջորդ փուլ →</button></div>`
+}
+if(page===3){
+accepted().forEach(i=>{
+let d=s.debate[i]||{};
+h+=`<div class="card"><h3>${esc(s.ideas[i])}</h3>
+<p>Առավելությունների միավորներ</p><input type="number" min="0" value="${d.plus??''}" oninput="debate(${i},'plus',this.value)">
+<p>Թերությունների և ռիսկերի միավորներ</p><input type="number" min="0" value="${d.minus??''}" oninput="debate(${i},'minus',this.value)">
+<p>Հիմնավորում</p><textarea oninput="debate(${i},'notes',this.value)">${esc(d.notes||'')}</textarea>
+<button onclick="debate(${i},'plus',9);debate(${i},'minus',3);debate(${i},'notes','Ցուցադրական գնահատում');render()">Առաջարկել գնահատում</button></div>`
+});
+h+=`<div class="card"><button onclick="render()">Հաշվարկել</button><h3>Անցել է՝ ${passed().length}</h3><button onclick="go(4)">Հաջորդ փուլ →</button></div>`
+}
+if(page===4){
+h+=`<div class="card"><h3>Ընտրել գաղափարը</h3><select onchange="s.final=this.value;save()"><option value="">Ընտրել</option>`;
+passed().forEach(i=>h+=`<option ${s.final===s.ideas[i]?'selected':''}>${esc(s.ideas[i])}</option>`);
+h+=`</select><button onclick="s.test=test.map(q=>q[2].indexOf(Math.max(...q[2])));save();render()">Առաջարկել պատասխաններ</button></div>`;
+test.forEach((q,i)=>{
+h+=`<div class="card"><b>${i+1}. ${q[0]}</b><p><select onchange="s.test[${i}]=Number(this.value);save()"><option value="-1">Ընտրել</option>`;
+q[1].forEach((v,j)=>h+=`<option value="${j}" ${s.test[i]===j?'selected':''}>${v} (${q[2][j]} միավոր)</option>`);
+h+='</select></p></div>'
+});
+let v=score();
+h+=`<div class="card"><button onclick="render()">Հաշվարկել</button><h2>${v} / 280</h2><div class="bar"><div class="fill" style="width:${v/280*100}%"></div></div>
+<p>${s.test.includes(-1)?'Հարցաշարը դեռ ամբողջությամբ լրացված չէ':v>=210?'Հեղինակը պատրաստ է իրականացնել գաղափարը':v>=110?'Անհրաժեշտ է բարելավել թույլ կողմերը':'Գաղափարի իրականացումը նպատակահարմար չէ'}</p>
+<button onclick="go(5)">PESTLE →</button></div>`
+}
+if(page===5){
+h+=`<div class="card"><button onclick="randomScores()">Պատահական գնահատականներ</button>
+<button onclick="s.factors.forEach((f,i)=>f.name=factors[i]);save();render()">Առաջարկել գործոններ</button>
+<button onclick="s.factors.forEach(f=>{f.a='';f.scores.fill('')});s.demo=false;save();render()">Մաքրել</button>
+${s.demo?'<p>Ուշադրություն․ գնահատականները ցուցադրական են։</p>':''}
+<div class="scroll"><table><tr><th>Գործոն</th><th>A</th>`;
+for(let j=1;j<=18;j++)h+=`<th>Փ${j}</th>`;
+h+='</tr>';
+s.factors.forEach((f,i)=>{
+h+=`<tr><td><input style="min-width:220px" value="${esc(f.name)}" oninput="s.factors[${i}].name=this.value;save()"></td><td><input style="width:60px" type="number" min="1" max="5" value="${f.a}" onchange="s.factors[${i}].a=this.value;save()"></td>`;
+f.scores.forEach((v,j)=>h+=`<td><input style="width:55px" type="number" min="1" max="5" value="${v}" onchange="s.factors[${i}].scores[${j}]=this.value;save()"></td>`);
+h+='</tr>'
+});
+h+=`</table></div><button onclick="render()">Հաշվարկել արդյունքները</button></div>
+<div class="card"><table><tr><th>Գործոն</th><th>X</th><th>K</th><th>Արդյունք</th></tr>`;
+results().forEach(r=>h+=`<tr><td>${esc(r.name)}</td><td>${r.x.toFixed(2)}</td><td>${r.k.toFixed(3)}</td><td>${r.k>=.1?'Ընդգրկված':'Հեռացված'}</td></tr>`);
+h+=`</table><button onclick="go(6)">Ռազմավարություններ →</button></div>`
+}
+if(page===6){
+h+=`<div class="card scroll"><table><tr><th>Գործոն</th><th>Փոփոխություն բնագավառում</th><th>Փոփոխություն կազմակերպությունում</th><th>Գործողություններ</th><th>Պատասխանատու</th><th>Հսկողություն</th></tr>`;
+results().filter(r=>r.k>=.1).forEach(r=>{
+h+=`<tr><td>${esc(r.name)}</td>`;
+for(let j=0;j<5;j++){
+let key=r.i+'_'+j;
+h+=`<td><textarea placeholder="Լրացնել" oninput="s.strategy['${key}']=this.value;save()">${esc(s.strategy[key]||'')}</textarea></td>`
+}
+h+='</tr>'
+});
+h+=`</table><button onclick="go(7)">Ամփոփ արդյունքներ →</button></div>`
+}
+if(page===7){
+h+=`<div class="grid">${metric('Գեներացված գաղափարներ',s.ideas.length)}${metric('Առաջին ձագար',accepted().length)}${metric('Երկրորդ ձագար',passed().length)}${metric('ՃՈՃԱՆԱԿ',score()+'/280')}</div>
+<div class="card"><h2>Ընտրված գաղափար</h2><p>${esc(s.final||'Դեռ ընտրված չէ')}</p></div>
+<div class="card"><h2>PESTLE արդյունքներ</h2>`;
+results().filter(r=>r.k>=.1).forEach(r=>h+=`<p>${esc(r.name)} — ${r.k.toFixed(3)}</p><div class="bar"><div class="fill" style="width:${Math.min(100,r.k*100)}%"></div></div>`);
+h+=`</div><button onclick="window.print()">Տպել արդյունքները</button>`
+}
+$('app').innerHTML=h;
+}
+$('nav').innerHTML=titles.map((t,i)=>`<button onclick="go(${i})">${i+1}. ${t}</button>`).join('');
+try{s=JSON.parse(localStorage.getItem('gcData'))}catch(e){}
+if(!s||!s.params)reset(true);else render();
+</script>
+</body>
+</html>
